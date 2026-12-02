@@ -21,7 +21,9 @@ const Usage = Rpc.define({
   events: {},
 })
 
-const USAGE_URL = "https://opencode.ai/inference/go/v1/usage"
+// Console serves the Go allowance from its origin. The app itself reads
+// `${origin}/zen/go/v1/usage`; keep this in step with it.
+const USAGE_URL = "https://opencode.ai/zen/go/v1/usage"
 const CACHE_MS = 15_000
 
 // The API reports the percentage used. Normalize it to a shape the widget can
@@ -64,7 +66,11 @@ export default Plugin.define({
     let cachedAt = 0
 
     const readUsage = async (signal) => {
-      const connection = await ctx.integration.connection.active("opencode-go")
+      // OpenCode Go is its own integration on some versions; on 2.4.x it is a
+      // connection inside the `opencode` integration, so fall back to it.
+      const connection =
+        (await ctx.integration.connection.active("opencode-go")) ??
+        (await ctx.integration.connection.active("opencode"))
 
       if (!connection) {
         return { ok: false, code: "not_connected", error: "OpenCode Go is not connected." }
@@ -77,6 +83,8 @@ export default Plugin.define({
         return { ok: false, code: "no_key", error: "The OpenCode Go credential has no API key." }
       }
 
+      const orgID = credential?.metadata?.orgID
+
       const timeout = AbortSignal.timeout(15_000)
       const combined = signal ? AbortSignal.any([signal, timeout]) : timeout
 
@@ -87,6 +95,7 @@ export default Plugin.define({
             authorization: `Bearer ${key}`,
             accept: "application/json",
             "user-agent": "opencode-go-usage/0.1",
+            ...(typeof orgID === "string" ? { "x-opencode-org-id": orgID } : {}),
           },
           signal: combined,
         })
