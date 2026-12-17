@@ -11,7 +11,7 @@ left sidebar, below the conversations list: **5-hour**, **weekly**, and
 ## Install
 
 Requires OpenCode Desktop with Rune / Psychoscript GUI plugin support (tested
-against OpenCode 2.6.0) and an OpenCode Go subscription connected in the app.
+against OpenCode 2.6.0 and 2.6.1) and an OpenCode Go subscription connected in the app.
 
 1. Clone the repository into your global plugins directory:
 
@@ -68,7 +68,8 @@ The package has two parts:
 - `gui/plugin.toml` + `gui/init.js` — the window part, written for the Rune
   Psychoscript GUI API. It renders the card with native `ui.*` nodes in the
   `sidebar.footer` slot and fetches usage from its server half over RPC
-  (`POST /api/rpc/go-usage/get`).
+  (`POST /api/rpc/go-usage/get`). The `left` / `used` preference is kept in the
+  plugin store (`mode`, scope `global`).
 
 The endpoint returns percentages used:
 
