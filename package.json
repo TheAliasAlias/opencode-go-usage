@@ -1,15 +1,15 @@
 {
   "name": "opencode-go-usage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenCode Go usage and remaining allowance in the OpenCode Desktop sidebar.",
   "type": "module",
   "exports": {
     ".": "./index.js",
-    "./gui-experimental": "./gui-experimental.cjs"
+    "./gui-experimental": "./gui/plugin.toml"
   },
   "files": [
     "index.js",
-    "gui-experimental.cjs",
+    "gui",
     "README.md",
     "LICENSE",
     "assets"

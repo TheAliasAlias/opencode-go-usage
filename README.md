@@ -1,7 +1,7 @@
 # OpenCode Go Usage
 
 A local OpenCode Desktop plugin that shows the OpenCode Go allowance in the
-bottom-left sidebar, under the conversations list: **5-hour**, **weekly**, and
+left sidebar, below the conversations list: **5-hour**, **weekly**, and
 **monthly** quota, with reset times. A `left` / `used` button switches the view.
 
 <p align="center">
@@ -10,13 +10,13 @@ bottom-left sidebar, under the conversations list: **5-hour**, **weekly**, and
 
 ## Install
 
-Requires OpenCode Desktop with GUI plugin support and an OpenCode Go
-subscription connected in the app.
+Requires OpenCode Desktop with Rune / Psychoscript GUI plugin support (tested
+against OpenCode 2.6.0) and an OpenCode Go subscription connected in the app.
 
 1. Clone the repository into your global plugins directory:
 
    ```sh
-   git clone https://github.com/TheAliasAlias/opencode-go-usage.git ~/.config/opencode/plugins/go-usage
+   git clone https://github.com/TheAliasAlias/opencode-go-usage.git ~/.config/opencode/plugins/opencode-go-usage
    ```
 
 2. Add the directory's absolute path to `plugins` in
@@ -24,15 +24,15 @@ subscription connected in the app.
 
    ```jsonc
    {
-     "plugins": ["/home/you/.config/opencode/plugins/go-usage"]
+     "plugins": ["/home/you/.config/opencode/plugins/opencode-go-usage"]
    }
    ```
 
-3. Check **Settings → Extensions → Plugins** and make sure **OpenCode Go Usage**
-   is enabled.
+3. Check **Settings → Extensions → Plugins** and enable **OpenCode Go Usage**
+   (grant the `server-write` capability it requests to call its server half).
 
 The desktop app reloads plugins when the config changes; no restart is needed.
-To update, run `git -C ~/.config/opencode/plugins/go-usage pull`.
+To update, run `git -C ~/.config/opencode/plugins/opencode-go-usage pull`.
 
 ## What it shows
 
@@ -44,7 +44,8 @@ To update, run `git -C ~/.config/opencode/plugins/go-usage pull`.
 
 - The percentage is **remaining** allowance (`100 - used`) by default.
 - The `left` / `used` button in the header switches between remaining and used
-  quota for all three rows. The choice is remembered across restarts.
+  quota for all three rows. The choice is remembered across restarts in the
+  plugin store.
 - The bar fills from left to right with the value shown. In `left` mode a full
   bar is good; in `used` mode a full bar means the allowance is exhausted.
 - The right-hand text is time until that window resets (`52m`, `3d`, `29d`).
@@ -64,10 +65,10 @@ The package has two parts:
   through `ctx.integration.connection` and calls
   `GET https://opencode.ai/inference/go/v1/usage` with it. The API key never
   reaches the renderer.
-- `gui-experimental.cjs` — the window part. It defines the same RPC contract,
-  builds the card with plain DOM APIs (no JSX/bundler), and inserts it before
-  `[data-slot="vertical-tabs-footer"]` in the desktop sidebar. If the sidebar
-  is not shown (horizontal tabs), it falls back to the `window.bottom` slot.
+- `gui/plugin.toml` + `gui/init.js` — the window part, written for the Rune
+  Psychoscript GUI API. It renders the card with native `ui.*` nodes in the
+  `sidebar.footer` slot and fetches usage from its server half over RPC
+  (`POST /api/rpc/go-usage/get`).
 
 The endpoint returns percentages used:
 
@@ -108,10 +109,8 @@ opencode api post /api/rpc/go-usage/get --data '{"input":{}}'
 
 - This is a local, user-installed GUI plugin (GUI APIs are experimental and can
   change between Desktop releases).
-- The sidebar is host DOM, so the insert point is a documented data slot but is
-  not part of the plugin SDK. If a future release renames
-  `data-slot="vertical-tabs-footer"`, the card falls back to the bottom slot.
-- There is no build step: edit either file and the running app reloads it.
+- There is no build step: edit either file and reload the plugin from
+  **Settings → Extensions → Plugins** (or run the app with `--plugin-hot`).
 
 ## License
 

@@ -1,0 +1,12 @@
+#:schema ../plugin.schema.json
+id = "go-usage"
+name = "OpenCode Go Usage"
+version = "0.2.0"
+contract = "1.21"
+description = "Shows the OpenCode Go allowance in the sidebar: 5-hour, weekly and monthly quota with reset times"
+
+capabilities = ["server-write"]
+
+[[stores]]
+name = "mode"
+scope = "global"
